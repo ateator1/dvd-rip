@@ -1,0 +1,12 @@
+# Publish only the application and its setup instructions.
+/*
+!/.gitignore
+!/README.md
+!/dvd_backend.py
+!/dvd_gui.py
+!/launch-gui.sh
+!/rip-dvd.sh
+!/install-launcher.py
+!/assets/
+/assets/*
+!/assets/disc-studio.png
