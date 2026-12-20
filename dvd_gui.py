@@ -542,8 +542,8 @@ class MainWindow(QMainWindow):
         profile_changed = profile.get("id") != self._active_profile_id
         self._active_profile_id = profile.get("id")
         self.profile_description.setText(profile.get("description", "No export profile available. Check the activity log for missing tools."))
-        options(self.quality_combo, profile.get("quality_values", []), 20)
-        options(self.preset_combo, profile.get("presets", []), "medium")
+        options(self.quality_combo, profile.get("quality_values", []), profile.get("default_quality", 20))
+        options(self.preset_combo, profile.get("presets", []), profile.get("default_preset", "medium"))
         self._update_audio_formats()
         self.quality_combo.setPlaceholderText("Not used with original quality")
         self.preset_combo.setPlaceholderText("Not used with original quality")

@@ -695,6 +695,8 @@ def capabilities() -> dict:
                     'extension': ext,
                     'description': 'Creates an H.264 movie. Smaller files; encoding takes longer. AAC audio works on the QN90D.',
                     'video_codec': 'libx264',
+                    'default_quality': 18 if ext == 'mp4' else 20,
+                    'default_preset': 'veryfast' if ext == 'mp4' else 'medium',
                     'quality_values': [{
                         'id': n,
                         'label': f'{n} · ' + ('higher quality' if n < 20 else 'balanced' if n <= 23 else 'smaller file'),
@@ -705,7 +707,8 @@ def capabilities() -> dict:
                 })
     return {
         'profiles': profiles,
-        'default_profile': 'stereo-mkv' if any(p['id'] == 'stereo-mkv' for p in profiles) else 'original-mkv',
+        'default_profile': next((name for name in ('h264-mp4', 'stereo-mkv')
+                                 if any(p['id'] == name for p in profiles)), 'original-mkv'),
         'preview_available': has('libx264') and has('aac'),
         'tools': tools,
         'channel_options': [{'id': 'original', 'label': 'Original channels'}, {'id': 'stereo', 'label': 'Stereo · 2 channels'}],
@@ -760,7 +763,8 @@ def validate_config(config: dict, scan: dict, caps: dict) -> dict:
     c['title'] = title['id']
     c['source'] = scan['source']
     c['source_type'] = scan.get('source_type', 'dvd')
-    profile = next((p for p in caps['profiles'] if p['id'] == c.get('profile', 'original-mkv')), None)
+    default_profile = 'original-mkv' if str(c.get('output', '')).lower().endswith('.mkv') else caps.get('default_profile', 'original-mkv')
+    profile = next((p for p in caps['profiles'] if p['id'] == c.get('profile', default_profile)), None)
     if profile is None:
         raise BackendError('Selected output profile is not available on this computer.')
     c['profile'] = profile['id']
@@ -817,13 +821,13 @@ def validate_config(config: dict, scan: dict, caps: dict) -> dict:
     c['resolution'] = resolution
     if profile['video_codec'] != 'copy':
         try:
-            quality = int(c.get('quality', 20))
+            quality = int(c.get('quality', profile.get('default_quality', 20)))
         except (ValueError, TypeError) as exc:
             raise BackendError('Invalid quality setting.') from exc
         if quality not in {int(q['id']) for q in profile['quality_values']}:
             raise BackendError('Quality is outside the available values.')
         c['quality'] = quality
-        c['preset'] = c.get('preset', 'medium')
+        c['preset'] = c.get('preset', profile.get('default_preset', 'medium'))
         if c['preset'] not in {p['id'] for p in profile['presets']}:
             raise BackendError('Selected encoder speed is unavailable.')
     else:

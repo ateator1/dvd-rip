@@ -83,9 +83,10 @@ default video player. Skip VLC if you already have one.
    **Audio / subtitles**, tick **Keep** for at least one audio track.
    Highlighting a row only selects it for preview. Use **Preview highlighted
    audio** if several tracks have the same language.
-3. In **Movie file**, choose **Stereo playback · MKV** to keep the video
-   and mix audio to stereo, **Original-quality MKV** to preserve streams,
-   or **H.264 MP4** for a smaller, widely playable file.
+3. **Movie file** defaults to H.264 MP4 when available, with original resolution,
+   CRF 18, Veryfast encoding and AAC with the original channel count.
+   For video without re-encoding, choose **Stereo playback · MKV** to keep the video
+   and mix audio to stereo, or **Original-quality MKV** to preserve streams.
 4. Pick a new output filename for each movie. Leave space for temporary
    DVD extraction as well as the final file. Click **Create movie**.
    Existing files are not overwritten.
@@ -114,6 +115,6 @@ movie. Remove `--dry-run` to export.
 ./rip-dvd.sh scan /dev/sr0 --json
 ./rip-dvd.sh run --source /dev/sr0 --title 1 --audio 0x80 \
   --default-audio 0x80 --profile h264-mp4 --audio-codec aac \
-  --quality 20 --preset medium --output "$HOME/Movie.mp4" --dry-run --json
+  --quality 18 --preset veryfast --output "$HOME/Movie.mp4" --dry-run --json
 ./rip-dvd.sh run --help
 ```
